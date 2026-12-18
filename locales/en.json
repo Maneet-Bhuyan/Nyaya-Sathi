@@ -1,0 +1,121 @@
+{
+  "brand": {
+    "name": "Nyaya-Sathi",
+    "subtitle": "Indian Legal Aid Companion",
+    "tagline": "Plain-language rights, guided procedures, voice Q&A, and complaint PDF drafting."
+  },
+  "nav": {
+    "qa": "Voice & Text Q&A",
+    "guides": "Legal Guides",
+    "complaint": "Draft Complaint PDF",
+    "helplines": "Helplines"
+  },
+  "hero": {
+    "badge": "Client-side, anonymous, free",
+    "title": "Practical legal guidance in your language, without sign-up.",
+    "description": "Ask questions by voice or text, follow step-by-step procedures under Indian law, call verified national helplines, and export a formatted complaint letter as a PDF.",
+    "ctaQa": "Ask a Question",
+    "ctaPdf": "Draft a Complaint",
+    "privacyNote": "Runs locally in your browser. No account required."
+  },
+  "disclaimer": {
+    "title": "Legal information, not legal advice:",
+    "body": "Nyaya-Sathi summarizes common Indian legal procedures and citizen rights for general awareness. For representation or urgent court filings, contact NALSA Free Legal Aid (15100) or a qualified advocate."
+  },
+  "qa": {
+    "title": "Voice & Text Legal Q&A",
+    "subtitle": "Ask in English, Hindi, or Kannada. Use the microphone button or type below.",
+    "placeholder": "Example: Police refused to file my FIR, what can I do?",
+    "askButton": "Ask",
+    "listening": "Listening...",
+    "micStart": "Speak",
+    "micStop": "Stop",
+    "micUnsupported": "Voice input is not supported in this browser. You can type your question instead.",
+    "speakAnswer": "Read aloud",
+    "stopSpeaking": "Stop audio",
+    "clearChat": "Clear",
+    "quickPromptsLabel": "Common questions:",
+    "quickPrompts": [
+      "Police refused to file my FIR",
+      "Money stolen in a UPI cyber fraud",
+      "Facing domestic violence at home",
+      "Product defect and seller refuses refund",
+      "Landlord not returning security deposit",
+      "Workplace harassment or unpaid salary"
+    ],
+    "welcome": "Hello. Ask me about filing an FIR, cybercrime fraud, domestic violence protection, consumer complaints, tenant/property disputes, or workplace rights.",
+    "rightsHeading": "Key Rights",
+    "stepsHeading": "Immediate Steps",
+    "lawHeading": "Law & Portal",
+    "helplineHeading": "Relevant Helpline",
+    "draftAction": "Open Complaint Form",
+    "fallbackIntro": "I could not match a single specific category, so here is a general checklist to protect your rights right away:",
+    "storageLocal": "Saved locally in this browser",
+    "storageSupabase": "Synced to Supabase"
+  },
+  "guides": {
+    "title": "Guided Legal Procedures",
+    "subtitle": "Step-by-step checklists covering common situations under Indian law.",
+    "stepsLabel": "Action Checklist",
+    "documentsLabel": "Documents to Keep Ready",
+    "lawLabel": "Key Provisions & Official Portal",
+    "draftButton": "Draft Complaint for This Topic",
+    "allCategories": "All Topics"
+  },
+  "complaint": {
+    "title": "Complaint & Application PDF Builder",
+    "subtitle": "Fill in the details below to preview and download a clean, formal complaint letter.",
+    "templateLabel": "Document Type",
+    "templates": {
+      "fir": "Police Complaint / FIR Request",
+      "cyber": "Cybercrime / Financial Fraud Report",
+      "domestic": "Domestic Violence Protection Application",
+      "consumer": "Consumer Grievance Legal Notice",
+      "tenant": "Tenant / Security Deposit Notice",
+      "workplace": "Workplace Harassment / Wage Complaint"
+    },
+    "fields": {
+      "complainantName": "Your Full Name",
+      "complainantPhone": "Phone Number",
+      "complainantAddress": "Your Address",
+      "districtState": "District & State",
+      "recipientTitle": "Addressed To (Station / Authority / Company)",
+      "oppositeParty": "Opposite Party Name (if known)",
+      "incidentDate": "Date of Incident",
+      "incidentLocation": "Place of Incident / Platform",
+      "subject": "Subject Line",
+      "facts": "Facts of the Incident (what happened, sequence of events)",
+      "evidence": "Evidence / Attachments List (receipts, screenshots, UTR, medical report)",
+      "relief": "Relief Requested (action you want taken)"
+    },
+    "placeholders": {
+      "complainantName": "e.g. Asha Devi",
+      "complainantPhone": "e.g. +91 98XXXXXXXX",
+      "complainantAddress": "House / Street / Village / PIN",
+      "districtState": "e.g. Bengaluru Urban, Karnataka",
+      "oppositeParty": "Name, shop, or account details",
+      "incidentLocation": "e.g. Indiranagar / UPI App",
+      "facts": "Describe dates, times, people involved, and exact amounts or events clearly.",
+      "evidence": "1. Copy of ID\n2. Screenshots / Bank statement\n3. Receipts or witness details"
+    },
+    "previewTitle": "Live Document Preview",
+    "downloadPdf": "Download PDF",
+    "printDoc": "Print / Save via Browser",
+    "resetForm": "Reset",
+    "saveDraft": "Save Draft",
+    "draftSaved": "Draft saved",
+    "validationError": "Please enter your name, subject, and incident facts before exporting.",
+    "nonLatinNote": "Tip: If you entered Hindi or Kannada text, use 'Print / Save via Browser' -> 'Save as PDF' for full Devanagari/Kannada font rendering."
+  },
+  "helplines": {
+    "title": "Verified National Helplines",
+    "subtitle": "Direct emergency and legal aid numbers across India. Tap any number to call on mobile.",
+    "callNow": "Call",
+    "availability": "Availability",
+    "portal": "Official Portal"
+  },
+  "footer": {
+    "note": "Nyaya-Sathi is an open-source civic legal awareness tool. No user data is sent to third-party AI APIs.",
+    "license": "MIT License"
+  }
+}

@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 36 33% 97%;
+    --foreground: 212 28% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 212 28% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 212 28% 13%;
+    --primary: 215 28% 17%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 30 20% 93%;
+    --secondary-foreground: 212 28% 13%;
+    --muted: 30 15% 92%;
+    --muted-foreground: 25 8% 42%;
+    --accent: 32 88% 37%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 30 12% 84%;
+    --input: 30 12% 84%;
+    --ring: 32 88% 37%;
+    --radius: 0.625rem;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #faf8f5;
+    color: #18212b;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans",
+      "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  #complaint-section > div:first-child,
+  #complaint-section .lg\:col-span-6:first-child,
+  #complaint-section .lg\:col-span-6 > div:first-child {
+    display: none !important;
+  }
+
+  #complaint-section {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  #printable-complaint {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    min-height: auto !important;
+  }
+}

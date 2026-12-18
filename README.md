@@ -1,245 +1,109 @@
-# NyayaSathi - Legal Aid Chatbot
+# Nyaya-Sathi
 
-A comprehensive voice-first multilingual legal guidance platform built with Next.js, designed to empower rural and low-income users, especially women, with accessible legal assistance.
+A client-side, multilingual Indian legal aid web app built with Next.js 14 and TypeScript. It helps citizens look up basic rights, follow step-by-step legal procedures, ask questions by voice or text, reach verified national helplines, and export formal complaint letters as PDFs without creating an account.
 
-## 🎯 Goal
+**Live Demo:** [https://maneet-bhuyan.github.io/Nyaya-Sathi/](https://maneet-bhuyan.github.io/Nyaya-Sathi/)
 
-Empower rural and low-income users, especially women, with a voice-first multilingual legal guidance platform that provides accessible legal assistance in their native language.
+## Why This Exists
 
-## ✨ Features
+Most legal aid portals are dense, desktop-first, and written in formal English. When someone needs to act quickly after a UPI scam, an FIR refusal, a withheld security deposit, or domestic harassment, they usually need four things in plain language:
 
-- **Voice-based Legal Q&A Chatbot** - Interactive voice interface using Web Speech API
-- **Multilingual Support** - English, Hindi, and Kannada using i18next
-- **Guided Legal Flows** for:
-  - Domestic violence
-  - Dowry harassment
-  - Land/property disputes
-  - Cyberbullying
-- **Voice Input/Output** - Browser's Web Speech API integration
-- **Data Storage** - Supabase for user sessions and complaint drafts
-- **PDF Generation** - Download complaint documents using html2pdf.js
-- **Emergency Contacts** - Quick access to legal aid and helplines
-- **Responsive Design** - Mobile-first UI with smooth animations
-- **Anonymous Usage** - No mandatory registration required
+1. What rights apply right now.
+2. The exact order of steps to take and documents to keep.
+3. The right national helpline number or government portal.
+4. A properly formatted written complaint they can print or submit.
 
-## 🛠️ Tech Stack
+Nyaya-Sathi puts all four in a static web app that runs entirely in the browser with no external AI API dependency and optional Supabase persistence.
 
-- **Frontend**: Next.js 14 with TypeScript
-- **Styling**: Tailwind CSS with shadcn/ui components
-- **Internationalization**: i18next and react-i18next
-- **Database**: Supabase (free tier)
-- **PDF Generation**: html2pdf.js
-- **Voice**: Web Speech API (SpeechRecognition & SpeechSynthesis)
-- **Animations**: Framer Motion
-- **Icons**: Lucide React
+## Features
 
-## 📁 Project Structure
+- **Multilingual UI (English, Hindi, Kannada):** Instant language switcher persisted in `localStorage`, backed by `locales/en.json`, `locales/hi.json`, and `locales/kn.json`.
+- **Voice and Text Legal Q&A:** Uses the browser Web Speech API (`SpeechRecognition` and `speechSynthesis` tuned to `en-IN`, `hi-IN`, and `kn-IN`) with automatic text fallback. Matches queries against a structured local Indian legal knowledge base (`lib/legal-kb.ts`).
+- **Guided Legal Procedures:** Six actionable checklists covering FIR and Police Rights, Cybercrime and Online Financial Fraud, Domestic Violence and Dowry Harassment, Consumer Complaints, Tenant and Property Disputes, and Workplace Harassment / Unpaid Wages.
+- **Complaint PDF Builder:** Pre-filled templates for each legal category, live A4 letter preview, direct browser PDF download via `jspdf`, and a clean print stylesheet for Devanagari and Kannada script export.
+- **Verified National Helplines:** Click-to-call cards for 112 (Emergency), 1930 (Cybercrime), 181 (Women Helpline), 1098 (Childline), 15100 (NALSA Free Legal Aid), and 1915 (National Consumer Helpline).
+- **Anonymous by Default:** Drafts and Q&A history stay in `localStorage`. If `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are configured, anonymous logs and drafts also sync to Supabase.
 
-\`\`\`
-nyayasathi-legal-aid/
+## Architecture
+
+```text
+Nyaya-Sathi/
 ├── app/
-│   ├── globals.css
-│   ├── layout.tsx
-│   └── page.tsx
+│   ├── globals.css                  # Design tokens and print-only letter stylesheet
+│   ├── layout.tsx                   # Root HTML metadata
+│   └── page.tsx                     # Entry point
 ├── components/
-│   ├── ui/                    # shadcn/ui components
-│   ├── emergency-helpline-panel.tsx
-│   ├── i18n-provider.tsx
-│   ├── language-selector.tsx
-│   ├── legal-flow-card.tsx
-│   ├── pdf-complaint-form.tsx
-│   └── voice-chat-box.tsx
+│   ├── emergency-helpline-panel.tsx # Verified Indian national helpline cards
+│   ├── language-selector.tsx        # EN / HI / KN header toggle
+│   ├── legal-guides-section.tsx     # Step-by-step rights, checklists, and required docs
+│   ├── locale-provider.tsx          # React context + localStorage locale persistence
+│   ├── nyaya-sathi-app.tsx          # Main layout shell and cross-section navigation
+│   ├── pdf-complaint-form.tsx       # Interactive form, live A4 preview, PDF & print export
+│   └── voice-chat-box.tsx           # Web Speech API + structured local Q&A assistant
 ├── lib/
-│   ├── i18n.ts               # i18next configuration
-│   ├── legal-responses.ts    # Local legal knowledge base
-│   ├── supabase.ts          # Supabase client and helpers
-│   └── utils.ts             # Utility functions
+│   ├── helplines.ts                 # Localized national helpline directory
+│   ├── i18n.ts                      # Locale types and BCP-47 speech language codes
+│   ├── legal-kb.ts                  # Structured Indian legal knowledge base and matcher
+│   ├── pdf-generator.ts             # Formal letter formatter and jsPDF exporter
+│   ├── supabase.ts                  # Optional Supabase client with localStorage fallback
+│   └── utils.ts                     # Tailwind class merging helper
 ├── locales/
-│   ├── en.json              # English translations
-│   ├── hi.json              # Hindi translations
-│   └── kn.json              # Kannada translations
-└── scripts/
-    └── create-supabase-tables.sql
-\`\`\`
+│   ├── en.json                      # English strings
+│   ├── hi.json                      # Hindi strings
+│   └── kn.json                      # Kannada strings
+├── public/
+│   └── .nojekyll                    # Ensures GitHub Pages serves _next/ static assets
+├── scripts/
+│   └── create-supabase-tables.sql   # Optional RLS-protected Supabase schema
+└── .github/workflows/deploy.yml     # Automated build and GitHub Pages deployment
+```
 
-## 🚀 Getting Started
+## Local Setup
 
 ### Prerequisites
 
-- Node.js 18+ and npm
-- Supabase account (free tier)
+- Node.js 20+ and npm
 
-### Installation
+### Run Locally
 
-1. **Clone the repository**
-   \`\`\`bash
-   git clone <repository-url>
-   cd nyayasathi-legal-aid
-   \`\`\`
+```bash
+git clone https://github.com/Maneet-Bhuyan/Nyaya-Sathi.git
+cd Nyaya-Sathi
+npm install
+npm run dev
+```
 
-2. **Install dependencies**
-   \`\`\`bash
-   npm install
-   \`\`\`
+Open [http://localhost:3000](http://localhost:3000).
 
-3. **Set up Supabase**
-   - Create a new Supabase project at [supabase.com](https://supabase.com)
-   - Go to Settings > API to get your project URL and anon key
-   - Run the SQL script in `scripts/create-supabase-tables.sql` in your Supabase SQL editor
+### Production Static Build
 
-4. **Environment Variables**
-   Create a `.env.local` file in the root directory:
-   \`\`\`env
-   NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   \`\`\`
+```bash
+npm run lint
+npm run build
+```
 
-5. **Run the development server**
-   \`\`\`bash
-   npm run dev
-   \`\`\`
+Next.js exports the static site to `out/`. Because `next.config.mjs` sets `basePath: '/Nyaya-Sathi'` in production, the exported assets are ready for GitHub Pages.
 
-6. **Open your browser**
-   Navigate to [http://localhost:3000](http://localhost:3000)
+### Optional Supabase Persistence
 
-## 🎤 Voice Features
+The app works completely offline/client-side without a backend. To enable optional cloud persistence:
 
-The application uses the browser's built-in Web Speech API:
+1. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. Run `scripts/create-supabase-tables.sql` in the Supabase SQL Editor.
 
-- **Speech Recognition**: Converts voice input to text
-- **Speech Synthesis**: Reads responses aloud
-- **Language Support**: Configured for Hindi (hi-IN) by default
-- **Fallback**: Text input available if voice recognition fails
+## Deployment (GitHub Pages)
 
-### Browser Compatibility
+This repository includes `.github/workflows/deploy.yml`, which builds `out/` and deploys it to GitHub Pages on every push to `main`.
 
-Voice features work best in:
-- Chrome/Chromium browsers
-- Edge
-- Safari (limited support)
+To enable it once in GitHub repository settings:
 
-## 🌐 Multilingual Support
+1. Go to **Settings > Pages**.
+2. Under **Build and deployment > Source**, select **GitHub Actions**.
 
-The app supports three languages:
-- **English** (en)
-- **Hindi** (hi) 
-- **Kannada** (kn)
+## Disclaimer
 
-Language switching is available via the language selector in the header. All UI elements, legal flows, and responses are translated.
+Nyaya-Sathi provides general legal awareness under Indian law and is not a substitute for formal legal advice. For representation or urgent court filings, contact NALSA Free Legal Aid at **15100** or consult a qualified advocate.
 
-## 📋 Legal Flows
+## License
 
-### Domestic Violence
-- Document incidents and gather evidence
-- Seek medical help and reports
-- File police complaint (FIR)
-- Apply for protection order
-
-### Dowry Harassment
-- Collect evidence of demands
-- Document harassment incidents
-- File police complaint under Section 498A
-- Seek specialized legal counsel
-
-### Property Disputes
-- Gather property documents
-- Verify title and ownership
-- Attempt mediation
-- File civil suit if needed
-
-### Cyberbullying
-- Preserve digital evidence
-- Block and report harassers
-- File cyber crime complaint
-- Follow up with authorities
-
-## 📄 PDF Generation
-
-Users can generate legal complaint documents:
-- Fill out structured forms
-- Preview documents before download
-- Download as PDF using html2pdf.js
-- Include all necessary legal information
-
-## 🆘 Emergency Features
-
-Quick access to important contacts:
-- Police Emergency (100)
-- Women Helpline (1091)
-- Legal Aid Services (15100)
-- Domestic Violence Helpline (181)
-- Child Helpline (1098)
-- Cyber Crime Helpline (1930)
-
-## 🔒 Privacy & Security
-
-- **Anonymous Usage**: No mandatory user registration
-- **Local Storage**: Sensitive data stored locally when possible
-- **Supabase RLS**: Row-level security for database access
-- **No AI APIs**: Uses local knowledge base, no external AI services
-
-## 🎨 Design Principles
-
-- **Mobile-First**: Optimized for mobile devices
-- **Accessibility**: Screen reader friendly, keyboard navigation
-- **Soft UI**: Friendly, approachable design with soft colors
-- **Voice-First**: Prioritizes voice interaction over text
-- **Cultural Sensitivity**: Designed for Indian legal context
-
-## 🔧 Development
-
-### Adding New Languages
-
-1. Create translation file in `locales/[language-code].json`
-2. Add language to `components/language-selector.tsx`
-3. Update i18n configuration in `lib/i18n.ts`
-
-### Extending Legal Knowledge
-
-1. Update `lib/legal-responses.ts` with new categories
-2. Add corresponding translations in locale files
-3. Create new legal flow components if needed
-
-### Customizing Voice Settings
-
-Modify voice settings in `components/voice-chat-box.tsx`:
-- Change language: Update `recognitionInstance.lang`
-- Adjust voice parameters in `speakText` function
-
-## 📱 Mobile Optimization
-
-- Touch-friendly interface
-- Optimized for small screens
-- Voice input prioritized for ease of use
-- Offline-capable legal flows
-- Fast loading with code splitting
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 Acknowledgments
-
-- Built for social impact and legal accessibility
-- Designed with input from legal aid organizations
-- Inspired by the need for accessible justice in rural India
-- Uses open-source technologies to ensure sustainability
-
-## 📞 Support
-
-For technical support or legal guidance:
-- Check the emergency contacts section in the app
-- Refer to local legal aid organizations
-- Contact relevant helplines for immediate assistance
-
----
-
-**NyayaSathi** - Your Legal Companion | न्यायसाथी - आपका कानूनी साथी | ನ್ಯಾಯಸಾಥಿ - ನಿಮ್ಮ ಕಾನೂನು ಸಹಾಯಕ
+MIT License. See [LICENSE](LICENSE) for details.
