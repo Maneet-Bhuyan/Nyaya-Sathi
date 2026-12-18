@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import { Globe } from "lucide-react";
 import { LOCALES } from "@/lib/i18n";
 import { useLocale } from "@/components/locale-provider";
@@ -10,28 +11,34 @@ export function LanguageSelector() {
 
   return (
     <div
-      className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white p-1"
+      className="inline-flex items-center gap-1"
       role="group"
-      aria-label="Language selector"
+      aria-label="Language switcher"
     >
-      <Globe className="ml-1.5 mr-1 h-4 w-4 text-stone-500" aria-hidden="true" />
-      {LOCALES.map((item) => {
+      <Globe className="mr-1 h-3.5 w-3.5 text-indigo-200" aria-hidden="true" />
+      {LOCALES.map((item, idx) => {
         const active = item.code === locale;
         return (
-          <button
-            key={item.code}
-            type="button"
-            onClick={() => setLocale(item.code)}
-            aria-pressed={active}
-            className={cn(
-              "rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700",
-              active
-                ? "bg-slate-900 text-white"
-                : "text-stone-700 hover:bg-stone-100 hover:text-slate-900"
+          <React.Fragment key={item.code}>
+            {idx > 0 && (
+              <span className="text-slate-500" aria-hidden="true">
+                |
+              </span>
             )}
-          >
-            {item.nativeLabel}
-          </button>
+            <button
+              type="button"
+              onClick={() => setLocale(item.code)}
+              aria-pressed={active}
+              className={cn(
+                "rounded px-2 py-0.5 text-xs font-semibold transition-colors",
+                active
+                  ? "bg-white text-[#17203A]"
+                  : "text-slate-200 hover:bg-white/10 hover:text-white"
+              )}
+            >
+              {item.nativeLabel}
+            </button>
+          </React.Fragment>
         );
       })}
     </div>

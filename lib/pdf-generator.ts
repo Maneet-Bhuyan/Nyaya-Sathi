@@ -129,7 +129,7 @@ export function downloadComplaintPdf(data: ComplaintFormData): void {
   doc.text("FORMAL COMPLAINT / REPRESENTATION", pageWidth / 2, y, { align: "center" });
   y += 5;
 
-  doc.setDrawColor(180, 83, 9);
+  doc.setDrawColor(55, 48, 163);
   doc.setLineWidth(0.5);
   doc.line(margin, y, pageWidth - margin, y);
   y += 9;

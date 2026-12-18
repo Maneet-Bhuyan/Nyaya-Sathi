@@ -2,9 +2,16 @@ import type { Locale } from "@/lib/i18n";
 
 export type TopicId = "fir" | "cyber" | "domestic" | "consumer" | "tenant" | "workplace";
 
+export interface ContextualHelplineChip {
+  number: string;
+  label: Record<Locale, string>;
+  urgent: boolean;
+}
+
 export interface LegalTopic {
   id: TopicId;
   helplineNumber: string;
+  contextualHelplines: ContextualHelplineChip[];
   portalUrl: string;
   portalName: string;
   keywords: string[];
@@ -14,6 +21,7 @@ export interface LegalTopic {
   steps: Record<Locale, string[]>;
   documents: Record<Locale, string[]>;
   lawReference: Record<Locale, string>;
+  lawPlainExplanation: Record<Locale, string>;
   defaultRecipient: string;
   defaultSubject: string;
   defaultRelief: string;
@@ -23,6 +31,18 @@ export const LEGAL_TOPICS: LegalTopic[] = [
   {
     id: "fir",
     helplineNumber: "112",
+    contextualHelplines: [
+      {
+        number: "112",
+        label: { en: "112 Police Emergency", hi: "112 पुलिस आपातकाल", kn: "112 ಪೊಲೀಸ್ ತುರ್ತು" },
+        urgent: true,
+      },
+      {
+        number: "15100",
+        label: { en: "15100 NALSA Legal Aid", hi: "15100 NALSA कानूनी मदद", kn: "15100 NALSA ಕಾನೂನು ಸಹಾಯ" },
+        urgent: false,
+      },
+    ],
     portalUrl: "https://digitalpolice.gov.in",
     portalName: "Digital Police Portal",
     keywords: [
@@ -117,17 +137,35 @@ export const LEGAL_TOPICS: LegalTopic[] = [
       ],
     },
     lawReference: {
-      en: "Bharatiya Nagarik Suraksha Sanhita (BNSS) Sections 173 & 175; D.K. Basu arrest guidelines.",
-      hi: "भारतीय नागरिक सुरक्षा संहिता (BNSS) धारा 173 और 175; डी.के. बसु गिरफ्तारी दिशानिर्देश।",
-      kn: "ಭಾರತೀಯ ನಾಗರಿಕ ಸುರಕ್ಷಾ ಸಂಹಿತೆ (BNSS) ಸೆಕ್ಷನ್ 173 ಮತ್ತು 175; D.K. Basu ಬಂಧನ ಮಾರ್ಗಸೂಚಿಗಳು.",
+      en: "BNSS Sections 173 & 175 (replaced CrPC 154 & 156); D.K. Basu guidelines.",
+      hi: "BNSS धारा 173 और 175 (पूर्व CrPC 154 व 156); डी.के. बसु दिशानिर्देश।",
+      kn: "BNSS ಸೆಕ್ಷನ್ 173 ಮತ್ತು 175 (ಹಿಂದಿನ CrPC 154 & 156); D.K. Basu ಮಾರ್ಗಸೂಚಿಗಳು.",
+    },
+    lawPlainExplanation: {
+      en: "What this means: BNSS (India's criminal procedure law since July 2024) lets you file a Zero FIR at any police station even outside the incident area, and lets a Magistrate order an investigation if police refuse.",
+      hi: "सरल अर्थ: जुलाई 2024 से लागू BNSS कानून के तहत कोई भी थाना क्षेत्राधिकार का बहाना बनाकर FIR से मना नहीं कर सकता (Zero FIR), और मना करने पर मजिस्ट्रेट जांच का आदेश दे सकते हैं।",
+      kn: "ಸರಳ ಅರ್ಥ: ಜುಲೈ 2024 ರಿಂದ ಜಾರಿಯಲ್ಲಿರುವ BNSS ಕಾನೂನಿನ ಪ್ರಕಾರ ಯಾವುದೇ ಪೊಲೀಸ್ ಠಾಣೆ ವ್ಯಾಪ್ತಿಯ ನೆಪ ಹೇಳಿ FIR ನಿರಾಕರಿಸುವಂತಿಲ್ಲ (Zero FIR), ಮತ್ತು ನಿರಾಕರಿಸಿದರೆ ಮ್ಯಾಜಿಸ್ಟ್ರೇಟ್ ತನಿಖೆಗೆ ಆದೇಶಿಸಬಹುದು.",
     },
     defaultRecipient: "The Station House Officer (SHO), [Police Station Name]",
     defaultSubject: "Request for Registration of FIR Regarding Cognizable Offence",
-    defaultRelief: "Kindly register an FIR under the applicable provisions of law, provide me a free signed copy of the FIR, and initiate immediate investigation.",
+    defaultRelief:
+      "Kindly register an FIR under the applicable provisions of law, provide me a free signed copy of the FIR, and initiate immediate investigation.",
   },
   {
     id: "cyber",
     helplineNumber: "1930",
+    contextualHelplines: [
+      {
+        number: "1930",
+        label: { en: "1930 Cyber Fraud Freeze", hi: "1930 साइबर ठगी हेल्पलाइन", kn: "1930 ಸೈಬರ್ ವಂಚನೆ ಸಹಾಯವಾಣಿ" },
+        urgent: true,
+      },
+      {
+        number: "112",
+        label: { en: "112 Police Emergency", hi: "112 पुलिस आपातकाल", kn: "112 ಪೊಲೀಸ್ ತುರ್ತು" },
+        urgent: true,
+      },
+    ],
     portalUrl: "https://cybercrime.gov.in",
     portalName: "National Cyber Crime Reporting Portal",
     keywords: [
@@ -221,17 +259,40 @@ export const LEGAL_TOPICS: LegalTopic[] = [
       ],
     },
     lawReference: {
-      en: "Information Technology Act, 2000 (Sections 66C, 66D, 66E, 67); BNS Section 318 (Cheating).",
-      hi: "सूचना प्रौद्योगिकी अधिनियम, 2000 (धारा 66C, 66D, 66E, 67); BNS धारा 318 (धोखाधड़ी)।",
-      kn: "ಮಾಹಿತಿ ತಂತ್ರಜ್ಞಾನ ಕಾಯ್ದೆ, 2000 (ಸೆಕ್ಷನ್ 66C, 66D, 66E, 67); BNS ಸೆಕ್ಷನ್ 318 (ವಂಚನೆ).",
+      en: "IT Act, 2000 (Sections 66C, 66D, 66E); BNS Section 318 (Cheating).",
+      hi: "IT अधिनियम, 2000 (धारा 66C, 66D, 66E); BNS धारा 318 (धोखाधड़ी)।",
+      kn: "IT ಕಾಯ್ದೆ, 2000 (ಸೆಕ್ಷನ್ 66C, 66D, 66E); BNS ಸೆಕ್ಷನ್ 318 (ವಂಚನೆ).",
+    },
+    lawPlainExplanation: {
+      en: "What this means: Identity theft, fake KYC/impersonation scams, and non-consensual private image sharing are punishable under the IT Act and BNS Section 318; speed of reporting to 1930 is what lets banks freeze stolen money before withdrawal.",
+      hi: "सरल अर्थ: फर्जी KYC, पहचान की चोरी और ऑनलाइन ठगी IT एक्ट व BNS धारा 318 के तहत अपराध हैं; 1930 पर जितनी जल्दी रिपोर्ट होगी, बैंक उतनी जल्दी पैसा निकालना रोक सकते हैं।",
+      kn: "ಸರಳ ಅರ್ಥ: ನಕಲಿ KYC, ಗುರುತಿನ ಕಳ್ಳತನ ಮತ್ತು ಆನ್‌ಲೈನ್ ವಂಚನೆಗಳು IT ಕಾಯ್ದೆ ಮತ್ತು BNS ಸೆಕ್ಷನ್ 318 ರಡಿ ಶಿಕ್ಷಾರ್ಹ; 1930 ಗೆ ಬೇಗ ವರದಿ ಮಾಡಿದಷ್ಟೂ ಹಣ ಫ್ರೀಜ್ ಆಗುವ ಸಾಧ್ಯತೆ ಹೆಚ್ಚು.",
     },
     defaultRecipient: "The Cyber Crime Police Station / Nodal Officer",
     defaultSubject: "Complaint Regarding Online Financial Fraud / Cybercrime",
-    defaultRelief: "Kindly register this cybercrime complaint, initiate account freeze/lien on the recipient bank accounts, trace the perpetrator, and assist in recovery of funds.",
+    defaultRelief:
+      "Kindly register this cybercrime complaint, initiate account freeze/lien on the recipient bank accounts, trace the perpetrator, and assist in recovery of funds.",
   },
   {
     id: "domestic",
     helplineNumber: "181",
+    contextualHelplines: [
+      {
+        number: "181",
+        label: { en: "181 Women Helpline", hi: "181 महिला हेल्पलाइन", kn: "181 ಮಹಿಳಾ ಸಹಾಯವಾಣಿ" },
+        urgent: true,
+      },
+      {
+        number: "112",
+        label: { en: "112 Immediate Rescue", hi: "112 तत्काल पुलिस", kn: "112 ತಕ್ಷಣದ ರಕ್ಷಣೆ" },
+        urgent: true,
+      },
+      {
+        number: "15100",
+        label: { en: "15100 Free Advocate", hi: "15100 निःशुल्क वकील", kn: "15100 ಉಚಿತ ವಕೀಲರು" },
+        urgent: false,
+      },
+    ],
     portalUrl: "https://nalsa.gov.in",
     portalName: "NALSA / One Stop Centres",
     keywords: [
@@ -328,17 +389,30 @@ export const LEGAL_TOPICS: LegalTopic[] = [
       ],
     },
     lawReference: {
-      en: "Protection of Women from Domestic Violence Act (PWDVA), 2005; BNS Section 85; Dowry Prohibition Act, 1961.",
-      hi: "घरेलू हिंसा से महिलाओं का संरक्षण अधिनियम, 2005; BNS धारा 85; दहेज निषेध अधिनियम, 1961।",
-      kn: "ಕೌಟುಂಬಿಕ ಹಿಂಸೆಯಿಂದ ಮಹಿಳೆಯರ ರಕ್ಷಣಾ ಕಾಯ್ದೆ (PWDVA), 2005; BNS ಸೆಕ್ಷನ್ 85; ವರದಕ್ಷಿಣೆ ನಿಷೇಧ ಕಾಯ್ದೆ, 1961.",
+      en: "PWDVA, 2005; BNS Section 85 (replaced IPC 498A); Dowry Prohibition Act, 1961.",
+      hi: "घरेलू हिंसा अधिनियम, 2005; BNS धारा 85 (पूर्व IPC 498A); दहेज निषेध अधिनियम, 1961।",
+      kn: "PWDVA, 2005; BNS ಸೆಕ್ಷನ್ 85 (ಹಿಂದಿನ IPC 498A); ವರದಕ್ಷಿಣೆ ನಿಷೇಧ ಕಾಯ್ದೆ, 1961.",
+    },
+    lawPlainExplanation: {
+      en: "What this means: PWDVA 2005 covers physical, verbal, emotional, and financial abuse and lets a Magistrate pass fast civil protection and maintenance orders, while BNS Section 85 enables criminal police action for cruelty or dowry harassment.",
+      hi: "सरल अर्थ: घरेलू हिंसा अधिनियम 2005 शारीरिक, मानसिक व आर्थिक उत्पीड़न में आवास और गुजारा भत्ता दिलाता है, जबकि BNS धारा 85 क्रूरता व दहेज मांग पर पुलिस कार्रवाई का अधिकार देती है।",
+      kn: "ಸರಳ ಅರ್ಥ: PWDVA 2005 ದೈಹಿಕ, ಮಾನಸಿಕ ಹಾಗೂ ಆರ್ಥಿಕ ಹಿಂಸೆಯಿಂದ ರಕ್ಷಣೆ ಮತ್ತು ಜೀವನಾಂಶ ನೀಡುತ್ತದೆ; BNS ಸೆಕ್ಷನ್ 85 ವರದಕ್ಷಿಣೆ ಮತ್ತು ಕ್ರೌರ್ಯಕ್ಕೆ ಪೊಲೀಸ್ ಕ್ರಮಕ್ಕೆ ಅವಕಾಶ ನೀಡುತ್ತದೆ.",
     },
     defaultRecipient: "The Protection Officer / Station House Officer, Women Police Station",
     defaultSubject: "Application for Protection Order & Action Against Domestic Violence / Harassment",
-    defaultRelief: "Kindly record a Domestic Incident Report (DIR), provide immediate safety and shelter support, and take appropriate legal action under PWDVA 2005 and applicable criminal provisions.",
+    defaultRelief:
+      "Kindly record a Domestic Incident Report (DIR), provide immediate safety and shelter support, and take appropriate legal action under PWDVA 2005 and applicable criminal provisions.",
   },
   {
     id: "consumer",
     helplineNumber: "1915",
+    contextualHelplines: [
+      {
+        number: "1915",
+        label: { en: "1915 Consumer Helpline", hi: "1915 उपभोक्ता हेल्पलाइन", kn: "1915 ಗ್ರಾಹಕ ಸಹಾಯವಾಣಿ" },
+        urgent: false,
+      },
+    ],
     portalUrl: "https://edaakhil.nic.in",
     portalName: "e-Daakhil / NCH Portal",
     keywords: [
@@ -431,17 +505,35 @@ export const LEGAL_TOPICS: LegalTopic[] = [
       ],
     },
     lawReference: {
-      en: "Consumer Protection Act, 2019 (Sections 2(9), 34, 35); E-Commerce Rules, 2020.",
-      hi: "उपभोक्ता संरक्षण अधिनियम, 2019 (धारा 2(9), 34, 35); ई-कॉमर्स नियम, 2020।",
-      kn: "ಗ್ರಾಹಕ ಸಂರಕ್ಷಣಾ ಕಾಯ್ದೆ, 2019 (ಸೆಕ್ಷನ್ 2(9), 34, 35); ಇ-ಕಾಮರ್ಸ್ ನಿಯಮಗಳು, 2020.",
+      en: "Consumer Protection Act, 2019 (Sections 34 & 35); E-Commerce Rules, 2020.",
+      hi: "उपभोक्ता संरक्षण अधिनियम, 2019 (धारा 34 व 35); ई-कॉमर्स नियम, 2020।",
+      kn: "ಗ್ರಾಹಕ ಸಂರಕ್ಷಣಾ ಕಾಯ್ದೆ, 2019 (ಸೆಕ್ಷನ್ 34 ಮತ್ತು 35); ಇ-ಕಾಮರ್ಸ್ ನಿಯಮಗಳು, 2020.",
+    },
+    lawPlainExplanation: {
+      en: "What this means: You do not need to travel to the company's headquarters or hire a lawyer; claims up to Rs. 5 lakh have zero filing fee at your own district commission via e-Daakhil.",
+      hi: "सरल अर्थ: कंपनी किसी भी शहर में हो, आप अपने जिले से ही e-Daakhil पर बिना वकील के शिकायत कर सकते हैं और 5 लाख रुपये तक के दावे पर कोई फीस नहीं लगती।",
+      kn: "ಸರಳ ಅರ್ಥ: ಕಂಪನಿ ಬೇರೆ ರಾಜ್ಯದಲ್ಲಿದ್ದರೂ ನೀವು ನಿಮ್ಮ ಜಿಲ್ಲೆಯಲ್ಲೇ e-Daakhil ಮೂಲಕ ವಕೀಲರಿಲ್ಲದೆ ದೂರು ಸಲ್ಲಿಸಬಹುದು; 5 ಲಕ್ಷ ರೂ. ವರೆಗಿನ ದಾವೆಗೆ ಶುಲ್ಕವಿಲ್ಲ.",
     },
     defaultRecipient: "The Grievance Officer / Manager, [Company or Seller Name]",
     defaultSubject: "Formal Consumer Grievance Notice for Refund / Replacement",
-    defaultRelief: "Kindly process a full refund or replacement within 15 days of receipt of this notice, failing which I shall file a formal complaint before the District Consumer Disputes Redressal Commission.",
+    defaultRelief:
+      "Kindly process a full refund or replacement within 15 days of receipt of this notice, failing which I shall file a formal complaint before the District Consumer Disputes Redressal Commission.",
   },
   {
     id: "tenant",
     helplineNumber: "15100",
+    contextualHelplines: [
+      {
+        number: "15100",
+        label: { en: "15100 NALSA Legal Aid", hi: "15100 NALSA कानूनी सहायता", kn: "15100 NALSA ಕಾನೂನು ಸಹಾಯ" },
+        urgent: false,
+      },
+      {
+        number: "112",
+        label: { en: "112 If Threatened / Forced Out", hi: "112 धमकी या जबरन बेदखली पर", kn: "112 ಬೆದರಿಕೆ / ಬಲವಂತ ತೆರವು ಇದ್ದರೆ" },
+        urgent: true,
+      },
+    ],
     portalUrl: "https://nalsa.gov.in",
     portalName: "NALSA Legal Aid / State Rent Authority",
     keywords: [
@@ -535,17 +627,35 @@ export const LEGAL_TOPICS: LegalTopic[] = [
       ],
     },
     lawReference: {
-      en: "State Rent Control Acts / Model Tenancy Act, 2021; Transfer of Property Act, 1882; Specific Relief Act, 1963.",
+      en: "State Rent Control Acts / Model Tenancy Act, 2021; Transfer of Property Act, 1882.",
       hi: "राज्य किराया नियंत्रण अधिनियम / मॉडल टेनेंसी एक्ट, 2021; संपत्ति हस्तांतरण अधिनियम, 1882।",
       kn: "ರಾಜ್ಯ ಬಾಡಿಗೆ ನಿಯಂತ್ರಣ ಕಾಯ್ದೆ / ಮಾಡೆಲ್ ಟೆನೆನ್ಸಿ ಆ್ಯಕ್ಟ್, 2021; ಆಸ್ತಿ ವರ್ಗಾವಣೆ ಕಾಯ್ದೆ, 1882.",
     },
+    lawPlainExplanation: {
+      en: "What this means: Even without a court case, a clear Registered Post (RPAD) notice backed by transfer receipts and move-out photos resolves most deposit disputes, and Lok Adalat offers low-cost mediation.",
+      hi: "सरल अर्थ: बैंक रसीद और मकान छोड़ते समय की फोटो के साथ रजिस्टर्ड पोस्ट (RPAD) नोटिस भेजने से अधिकतर डिपॉजिट विवाद सुलझ जाते हैं, और लोक अदालत में बिना भारी खर्च समाधान संभव है।",
+      kn: "ಸರಳ ಅರ್ಥ: ಬ್ಯಾಂಕ್ ರಸೀದಿ ಮತ್ತು ಮನೆ ಬಿಡುವ ಫೋಟೋಗಳೊಂದಿಗೆ ನೋಂದಾಯಿತ ಅಂಚೆ (RPAD) ನೋಟಿಸ್ ಕಳುಹಿಸುವುದರಿಂದ ಹೆಚ್ಚಿನ ಡೆಪಾಸಿಟ್ ವಿವಾದಗಳು ಬಗೆಹರಿಯುತ್ತವೆ; ಲೋಕ ಅದಾಲತ್ ಕಡಿಮೆ ವೆಚ್ಚದ ಪರಿಹಾರ ನೀಡುತ್ತದೆ.",
+    },
     defaultRecipient: "[Landlord / Property Owner Name & Address]",
     defaultSubject: "Formal Notice for Refund of Security Deposit / Lawful Tenancy Rights",
-    defaultRelief: "Kindly refund the balance security deposit within 15 days of receiving this notice, failing which I will initiate recovery proceedings before the appropriate Rent Authority / Civil Court.",
+    defaultRelief:
+      "Kindly refund the balance security deposit within 15 days of receiving this notice, failing which I will initiate recovery proceedings before the appropriate Rent Authority / Civil Court.",
   },
   {
     id: "workplace",
     helplineNumber: "15100",
+    contextualHelplines: [
+      {
+        number: "181",
+        label: { en: "181 Women Support", hi: "181 महिला सहायता", kn: "181 ಮಹಿಳಾ ಸಹಾಯ" },
+        urgent: true,
+      },
+      {
+        number: "15100",
+        label: { en: "15100 NALSA Legal Aid", hi: "15100 NALSA कानूनी सहायता", kn: "15100 NALSA ಕಾನೂನು ಸಹಾಯ" },
+        urgent: false,
+      },
+    ],
     portalUrl: "https://shebox.wcd.gov.in",
     portalName: "SHe-Box / Samadhan Portal",
     keywords: [
@@ -638,13 +748,19 @@ export const LEGAL_TOPICS: LegalTopic[] = [
       ],
     },
     lawReference: {
-      en: "POSH Act, 2013; Payment of Wages Act / Code on Wages, 2019; State Shops & Establishments Acts.",
-      hi: "POSH अधिनियम, 2013; वेतन भुगतान अधिनियम / वेतन संहिता, 2019; राज्य दुकान एवं प्रतिष्ठान अधिनियम।",
-      kn: "POSH ಕಾಯ್ದೆ, 2013; ವೇತನ ಪಾವತಿ ಕಾಯ್ದೆ / ವೇತನ ಸಂಹಿತೆ, 2019; ರಾಜ್ಯ ಅಂಗಡಿ ಮತ್ತು ಸಂಸ್ಥೆಗಳ ಕಾಯ್ದೆ.",
+      en: "POSH Act, 2013; Code on Wages, 2019; State Shops & Establishments Acts.",
+      hi: "POSH अधिनियम, 2013; वेतन संहिता, 2019; राज्य दुकान एवं प्रतिष्ठान अधिनियम।",
+      kn: "POSH ಕಾಯ್ದೆ, 2013; ವೇತನ ಸಂಹಿತೆ, 2019; ರಾಜ್ಯ ಅಂಗಡಿ ಮತ್ತು ಸಂಸ್ಥೆಗಳ ಕಾಯ್ದೆ.",
+    },
+    lawPlainExplanation: {
+      en: "What this means: POSH applies to offices, remote work, and domestic workers alike (via the District Local Committee if there is no HR committee), and the Labour Commissioner can summon employers to settle unpaid dues.",
+      hi: "सरल अर्थ: POSH कानून दफ्तर, वर्क-फ्रॉम-होम और घरेलू कामगारों सभी पर लागू होता है, और श्रम आयुक्त बकाया वेतन के लिए नियोक्ता को नोटिस जारी कर सकते हैं।",
+      kn: "ಸರಳ ಅರ್ಥ: POSH ಕಾಯ್ದೆ ಕಚೇರಿ, ಮನೆ-ಕೆಲಸ ಮತ್ತು ಎಲ್ಲಾ ಉದ್ಯೋಗಿಗಳಿಗೆ ಅನ್ವಯಿಸುತ್ತದೆ; ಬಾಕಿ ವೇತನಕ್ಕಾಗಿ ಕಾರ್ಮಿಕ ಆಯುಕ್ತರು ಸಂಸ್ಥೆಗೆ ನೋಟಿಸ್ ನೀಡಬಹುದು.",
     },
     defaultRecipient: "The Internal Committee / Labour Commissioner / HR Head",
     defaultSubject: "Formal Complaint Regarding Unpaid Wages / Workplace Harassment",
-    defaultRelief: "Kindly inquire into this matter promptly, release all pending lawful dues / ensure a safe working environment, and communicate the action taken in writing.",
+    defaultRelief:
+      "Kindly inquire into this matter promptly, release all pending lawful dues / ensure a safe working environment, and communicate the action taken in writing.",
   },
 ];
 

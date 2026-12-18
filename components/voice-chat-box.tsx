@@ -5,8 +5,9 @@ import {
   FileText,
   Mic,
   MicOff,
-  Phone,
+  PhoneCall,
   Send,
+  ShieldAlert,
   Trash2,
   Volume2,
   VolumeX,
@@ -53,11 +54,12 @@ interface ChatMessage {
 
 interface VoiceChatBoxProps {
   onSelectComplaintTopic: (topicId: TopicId) => void;
+  inputRef?: React.RefObject<HTMLInputElement>;
 }
 
 const CHAT_STORAGE_KEY = "nyaya-sathi-chat-history";
 
-export function VoiceChatBox({ onSelectComplaintTopic }: VoiceChatBoxProps) {
+export function VoiceChatBox({ onSelectComplaintTopic, inputRef }: VoiceChatBoxProps) {
   const { locale, t } = useLocale();
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -209,26 +211,24 @@ export function VoiceChatBox({ onSelectComplaintTopic }: VoiceChatBoxProps) {
   };
 
   return (
-    <section
-      id="qa-section"
-      className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6"
-    >
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+    <div className="space-y-5">
+      {/* Header row */}
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h2 className="text-xl font-bold tracking-tight text-[#17203A]">
             {t.qa.title}
           </h2>
-          <p className="mt-1 text-sm text-stone-600">{t.qa.subtitle}</p>
+          <p className="mt-1 text-sm text-slate-600">{t.qa.subtitle}</p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs text-stone-600">
+          <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">
             {syncMode === "supabase" ? t.qa.storageSupabase : t.qa.storageLocal}
           </span>
           {messages.length > 0 && (
             <button
               type="button"
               onClick={clearHistory}
-              className="inline-flex items-center gap-1 rounded-md border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-600 hover:bg-stone-100 hover:text-slate-900"
+              className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
               <Trash2 className="h-3.5 w-3.5" />
               {t.qa.clearChat}
@@ -237,29 +237,81 @@ export function VoiceChatBox({ onSelectComplaintTopic }: VoiceChatBoxProps) {
         </div>
       </div>
 
-      {/* Quick prompts */}
-      <div className="mb-4">
-        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-stone-500">
-          {t.qa.quickPromptsLabel}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {t.qa.quickPrompts.map((prompt) => (
+      {/* Prominent Voice + Text Composer */}
+      <div className="rounded-xl border border-indigo-200 bg-[#EEF2FF]/60 p-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <button
+            type="button"
+            onClick={toggleListening}
+            disabled={!speechSupported}
+            className={cn(
+              "inline-flex shrink-0 items-center justify-center gap-2.5 rounded-lg px-5 py-3 text-sm font-semibold shadow-sm transition-colors",
+              isListening
+                ? "bg-red-700 text-white hover:bg-red-800"
+                : "bg-[#17203A] text-white hover:bg-[#233158] disabled:cursor-not-allowed disabled:opacity-50"
+            )}
+          >
+            {isListening ? (
+              <>
+                <MicOff className="h-5 w-5 animate-pulse" />
+                {t.qa.listening}
+              </>
+            ) : (
+              <>
+                <Mic className="h-5 w-5 text-indigo-200" />
+                {t.qa.micStart}
+              </>
+            )}
+          </button>
+
+          <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-2 sm:flex-row">
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={t.qa.placeholder}
+              aria-label={t.qa.title}
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#3730A3] focus:outline-none"
+            />
             <button
-              key={prompt}
-              type="button"
-              onClick={() => void submitQuestion(prompt)}
-              className="rounded-full border border-stone-300 bg-stone-50 px-3 py-1.5 text-left text-xs font-medium text-slate-800 transition-colors hover:border-amber-700 hover:bg-amber-50/70"
+              type="submit"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#3730A3] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#2C2585]"
             >
-              {prompt}
+              <Send className="h-4 w-4" />
+              {t.qa.askButton}
             </button>
-          ))}
+          </form>
+        </div>
+
+        {!speechSupported && (
+          <p className="mt-2 text-xs text-slate-600">{t.qa.micUnsupported}</p>
+        )}
+
+        {/* Quick prompts */}
+        <div className="mt-3 pt-3 border-t border-indigo-200/70">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
+            {t.qa.quickPromptsLabel}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {t.qa.quickPrompts.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                onClick={() => void submitQuestion(prompt)}
+                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-left text-xs font-medium text-slate-800 transition-colors hover:border-[#3730A3] hover:bg-indigo-50 hover:text-[#17203A]"
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Conversation feed */}
-      <div className="mb-4 max-h-[440px] space-y-4 overflow-y-auto rounded-lg border border-stone-200 bg-[#FAF8F5] p-4">
+      <div className="max-h-[480px] space-y-4 overflow-y-auto rounded-xl border border-slate-200 bg-[#F5F7FB] p-4">
         {messages.length === 0 ? (
-          <div className="rounded-lg border border-stone-200 bg-white p-4 text-sm text-stone-700">
+          <div className="rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700">
             {t.qa.welcome}
           </div>
         ) : (
@@ -272,59 +324,84 @@ export function VoiceChatBox({ onSelectComplaintTopic }: VoiceChatBoxProps) {
               )}
             >
               {msg.role === "user" ? (
-                <div className="max-w-[85%] rounded-xl rounded-br-sm bg-slate-900 px-4 py-2.5 text-sm text-white">
+                <div className="max-w-[85%] rounded-xl rounded-br-sm bg-[#17203A] px-4 py-2.5 text-sm font-medium text-white">
                   {msg.text}
                 </div>
               ) : (
-                <div className="w-full rounded-xl rounded-bl-sm border border-stone-200 bg-white p-4 text-sm text-slate-800 shadow-sm">
-                  <div className="flex items-start justify-between gap-3">
+                <div className="w-full rounded-xl rounded-bl-sm border border-slate-200 bg-white p-5 text-sm text-slate-800 shadow-sm">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       {msg.topic && (
-                        <span className="mb-1 inline-block rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
+                        <span className="mb-1.5 inline-block rounded bg-[#EEF2FF] px-2.5 py-0.5 text-xs font-semibold text-[#3730A3]">
                           {msg.topic.title[locale]}
                         </span>
                       )}
-                      <p className="font-medium text-slate-900">{msg.text}</p>
+                      <p className="font-semibold text-[#17203A]">{msg.text}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => toggleSpeak(msg)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                       aria-label={
                         speakingId === msg.id ? t.qa.stopSpeaking : t.qa.speakAnswer
                       }
                     >
                       {speakingId === msg.id ? (
                         <>
-                          <VolumeX className="h-3.5 w-3.5 text-amber-800" />
+                          <VolumeX className="h-3.5 w-3.5 text-[#3730A3]" />
                           {t.qa.stopSpeaking}
                         </>
                       ) : (
                         <>
-                          <Volume2 className="h-3.5 w-3.5" />
+                          <Volume2 className="h-3.5 w-3.5 text-[#3730A3]" />
                           {t.qa.speakAnswer}
                         </>
                       )}
                     </button>
                   </div>
 
+                  {/* Contextual Emergency Helpline Chips when distress/fraud/police detected */}
+                  {msg.topic && msg.topic.contextualHelplines.length > 0 && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
+                        <ShieldAlert className="h-3.5 w-3.5 text-red-700" />
+                        {t.qa.urgentChipLabel}:
+                      </span>
+                      {msg.topic.contextualHelplines.map((chip) => (
+                        <a
+                          key={chip.number}
+                          href={`tel:${chip.number}`}
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+                            chip.urgent
+                              ? "border-red-300 bg-red-50 text-red-900 hover:bg-red-100"
+                              : "border-indigo-200 bg-indigo-50 text-[#3730A3] hover:bg-indigo-100"
+                          )}
+                        >
+                          <PhoneCall className="h-3 w-3" />
+                          {chip.label[locale]}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+
                   {msg.topic ? (
                     <div className="mt-4 grid gap-4 md:grid-cols-2">
-                      <div>
-                        <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                      <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
+                        <h3 className="text-xs font-bold uppercase tracking-wide text-[#17203A]">
                           {t.qa.rightsHeading}
                         </h3>
-                        <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-stone-700">
+                        <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700">
                           {msg.topic.rights[locale].map((item, idx) => (
                             <li key={idx}>{item}</li>
                           ))}
                         </ul>
                       </div>
-                      <div>
-                        <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                      <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
+                        <h3 className="text-xs font-bold uppercase tracking-wide text-[#17203A]">
                           {t.qa.stepsHeading}
                         </h3>
-                        <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-stone-700">
+                        <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700">
                           {msg.topic.steps[locale].map((item, idx) => (
                             <li key={idx}>{item}</li>
                           ))}
@@ -332,47 +409,53 @@ export function VoiceChatBox({ onSelectComplaintTopic }: VoiceChatBoxProps) {
                       </div>
                     </div>
                   ) : (
-                    <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-stone-700">
-                      <li>
-                        Emergency threat: dial <strong>112</strong> immediately.
-                      </li>
-                      <li>
-                        Cyber / UPI fraud: dial <strong>1930</strong> and log on cybercrime.gov.in.
-                      </li>
-                      <li>
-                        Women distress / domestic abuse: dial <strong>181</strong>.
-                      </li>
-                      <li>
-                        Free legal aid advocate: dial <strong>15100</strong> (NALSA).
-                      </li>
-                    </ul>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <a
+                        href="tel:112"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-red-300 bg-red-50 px-3 py-1 text-xs font-semibold text-red-900 hover:bg-red-100"
+                      >
+                        <PhoneCall className="h-3 w-3" /> 112 Emergency
+                      </a>
+                      <a
+                        href="tel:1930"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-950 hover:bg-amber-100"
+                      >
+                        <PhoneCall className="h-3 w-3" /> 1930 Cybercrime
+                      </a>
+                      <a
+                        href="tel:181"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-red-300 bg-red-50 px-3 py-1 text-xs font-semibold text-red-900 hover:bg-red-100"
+                      >
+                        <PhoneCall className="h-3 w-3" /> 181 Women Helpline
+                      </a>
+                      <a
+                        href="tel:15100"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#3730A3] hover:bg-indigo-100"
+                      >
+                        <PhoneCall className="h-3 w-3" /> 15100 NALSA Legal Aid
+                      </a>
+                    </div>
                   )}
 
                   {msg.topic && (
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-3 text-xs">
-                      <div className="space-y-0.5 text-stone-600">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3.5 text-xs">
+                      <div className="max-w-2xl space-y-1 text-slate-700">
                         <p>
-                          <strong className="text-slate-800">{t.qa.lawHeading}:</strong>{" "}
+                          <strong className="text-[#17203A]">{t.qa.lawHeading}:</strong>{" "}
                           {msg.topic.lawReference[locale]}
                         </p>
+                        <p className="text-slate-600">
+                          {msg.topic.lawPlainExplanation[locale]}
+                        </p>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <a
-                          href={`tel:${msg.topic.helplineNumber}`}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-amber-700/30 bg-amber-50 px-2.5 py-1.5 font-semibold text-amber-900 hover:bg-amber-100"
-                        >
-                          <Phone className="h-3.5 w-3.5" />
-                          {t.qa.helplineHeading}: {msg.topic.helplineNumber}
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => onSelectComplaintTopic(msg.topic!.id)}
-                          className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-800"
-                        >
-                          <FileText className="h-3.5 w-3.5" />
-                          {t.qa.draftAction}
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onSelectComplaintTopic(msg.topic!.id)}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#3730A3] px-3.5 py-2 font-semibold text-white hover:bg-[#2C2585]"
+                      >
+                        <FileText className="h-3.5 w-3.5" />
+                        {t.qa.draftAction}
+                      </button>
                     </div>
                   )}
                 </div>
@@ -382,56 +465,6 @@ export function VoiceChatBox({ onSelectComplaintTopic }: VoiceChatBoxProps) {
         )}
         <div ref={endRef} />
       </div>
-
-      {/* Input form */}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
-        <div className="relative flex-1">
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={t.qa.placeholder}
-            aria-label={t.qa.title}
-            className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-stone-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
-          />
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={toggleListening}
-            disabled={!speechSupported}
-            className={cn(
-              "inline-flex items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2.5 text-sm font-medium transition-colors",
-              isListening
-                ? "border-red-600 bg-red-600 text-white"
-                : "border-stone-300 bg-white text-slate-800 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
-            )}
-          >
-            {isListening ? (
-              <>
-                <MicOff className="h-4 w-4" />
-                {t.qa.listening}
-              </>
-            ) : (
-              <>
-                <Mic className="h-4 w-4" />
-                {t.qa.micStart}
-              </>
-            )}
-          </button>
-          <button
-            type="submit"
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 sm:flex-initial"
-          >
-            <Send className="h-4 w-4" />
-            {t.qa.askButton}
-          </button>
-        </div>
-      </form>
-
-      {!speechSupported && (
-        <p className="mt-2 text-xs text-stone-500">{t.qa.micUnsupported}</p>
-      )}
-    </section>
+    </div>
   );
 }

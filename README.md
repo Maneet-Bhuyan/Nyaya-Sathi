@@ -1,6 +1,6 @@
 # Nyaya-Sathi
 
-A client-side, multilingual Indian legal aid web app built with Next.js 14 and TypeScript. It helps citizens look up basic rights, follow step-by-step legal procedures, ask questions by voice or text, reach verified national helplines, and export formal complaint letters as PDFs without creating an account.
+A client-side, multilingual Indian legal aid web app built with Next.js 14 and TypeScript. It helps citizens look up basic rights, follow interactive legal checklists, ask questions by voice or text, reach verified national helplines, and export formal complaint letters as PDFs without creating an account.
 
 **Live Demo:** [https://maneet-bhuyan.github.io/Nyaya-Sathi/](https://maneet-bhuyan.github.io/Nyaya-Sathi/)
 
@@ -10,35 +10,36 @@ Most legal aid portals are dense, desktop-first, and written in formal English. 
 
 1. What rights apply right now.
 2. The exact order of steps to take and documents to keep.
-3. The right national helpline number or government portal.
+3. The right national helpline number or official portal.
 4. A properly formatted written complaint they can print or submit.
 
-Nyaya-Sathi puts all four in a static web app that runs entirely in the browser with no external AI API dependency and optional Supabase persistence.
+Nyaya-Sathi puts all four inside a tabbed static web app with accessible civic UI patterns adapted from the open-source UX4G Design System (MIT License, no Government of India affiliation). It runs entirely in the browser with no external AI API dependency and optional Supabase persistence.
 
 ## Features
 
-- **Multilingual UI (English, Hindi, Kannada):** Instant language switcher persisted in `localStorage`, backed by `locales/en.json`, `locales/hi.json`, and `locales/kn.json`.
-- **Voice and Text Legal Q&A:** Uses the browser Web Speech API (`SpeechRecognition` and `speechSynthesis` tuned to `en-IN`, `hi-IN`, and `kn-IN`) with automatic text fallback. Matches queries against a structured local Indian legal knowledge base (`lib/legal-kb.ts`).
-- **Guided Legal Procedures:** Six actionable checklists covering FIR and Police Rights, Cybercrime and Online Financial Fraud, Domestic Violence and Dowry Harassment, Consumer Complaints, Tenant and Property Disputes, and Workplace Harassment / Unpaid Wages.
-- **Complaint PDF Builder:** Pre-filled templates for each legal category, live A4 letter preview, direct browser PDF download via `jspdf`, and a clean print stylesheet for Devanagari and Kannada script export.
-- **Verified National Helplines:** Click-to-call cards for 112 (Emergency), 1930 (Cybercrime), 181 (Women Helpline), 1098 (Childline), 15100 (NALSA Free Legal Aid), and 1915 (National Consumer Helpline).
-- **Anonymous by Default:** Drafts and Q&A history stay in `localStorage`. If `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are configured, anonymous logs and drafts also sync to Supabase.
+- **UX4G Accessibility Utility Strip:** High-contrast top bar with an `English | हिन्दी | ಕನ್ನಡ` language switcher, GIGW text-size controls (`A-` / `A` / `A+`), and direct click-to-call `112 Emergency` and `1930 Cybercrime` links.
+- **Voice and Text Legal Q&A:** Prominent microphone trigger using the browser Web Speech API (`SpeechRecognition` and `speechSynthesis` tuned to `en-IN`, `hi-IN`, and `kn-IN`) with automatic text fallback, structured Indian legal answers (`lib/legal-kb.ts`), plain-language statute notes, and contextual emergency helpline chips.
+- **Interactive Legal Guides:** Six checkable procedure and document checklists covering FIR and Police Rights (BNSS), Cybercrime and Online Financial Fraud, Domestic Violence and Dowry Harassment, Consumer Complaints, Tenant and Property Disputes, and Workplace Harassment / Unpaid Wages.
+- **3-Step Complaint PDF Builder:** Progressive wizard (1. Parties & Recipient, 2. Incident Details, 3. Relief, Submission Checklist & Download) with live A4 preview (side-by-side on desktop, toggleable on mobile), direct browser PDF download via `jspdf`, and a print-only stylesheet for Devanagari and Kannada script export.
+- **Verified National Helplines:** Dedicated directory for 112 (Emergency), 1930 (Cybercrime), 181 (Women Helpline), 1098 (Childline), 15100 (NALSA Free Legal Aid), and 1915 (National Consumer Helpline).
+- **Anonymous by Default:** Drafts, checklist ticks, and Q&A history stay in `localStorage`. If `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are configured, anonymous logs and drafts also sync to Supabase.
 
 ## Architecture
 
 ```text
 Nyaya-Sathi/
 ├── app/
-│   ├── globals.css                  # Design tokens and print-only letter stylesheet
-│   ├── layout.tsx                   # Root HTML metadata
+│   ├── globals.css                  # UX4G-adapted CSS tokens, text scaling, and print stylesheet
+│   ├── layout.tsx                   # Root metadata and Noto Sans / Devanagari / Kannada fonts
 │   └── page.tsx                     # Entry point
 ├── components/
 │   ├── emergency-helpline-panel.tsx # Verified Indian national helpline cards
-│   ├── language-selector.tsx        # EN / HI / KN header toggle
-│   ├── legal-guides-section.tsx     # Step-by-step rights, checklists, and required docs
-│   ├── locale-provider.tsx          # React context + localStorage locale persistence
-│   ├── nyaya-sathi-app.tsx          # Main layout shell and cross-section navigation
-│   ├── pdf-complaint-form.tsx       # Interactive form, live A4 preview, PDF & print export
+│   ├── language-selector.tsx        # EN / HI / KN utility-bar switcher
+│   ├── legal-guides-section.tsx     # Interactive checklists and plain-language statute notes
+│   ├── locale-provider.tsx          # Locale + GIGW text-scale React context
+│   ├── nyaya-sathi-app.tsx          # Header, focused hero, 4-tab workspace, and footer
+│   ├── pdf-complaint-form.tsx       # 3-step PDF wizard, submission checklist, and live A4 preview
+│   ├── ux4g-utility-bar.tsx         # Top utility strip (language, A-/A/A+, emergency pill)
 │   └── voice-chat-box.tsx           # Web Speech API + structured local Q&A assistant
 ├── lib/
 │   ├── helplines.ts                 # Localized national helpline directory
@@ -100,9 +101,11 @@ To enable it once in GitHub repository settings:
 1. Go to **Settings > Pages**.
 2. Under **Build and deployment > Source**, select **GitHub Actions**.
 
-## Disclaimer
+## Disclaimer & Credits
 
-Nyaya-Sathi provides general legal awareness under Indian law and is not a substitute for formal legal advice. For representation or urgent court filings, contact NALSA Free Legal Aid at **15100** or consult a qualified advocate.
+Nyaya-Sathi is an independent open-source civic awareness project by Maneet Bhuyan. It provides general procedural information under Indian law and is not a substitute for formal legal advice. For free representation or urgent filings, contact NALSA Free Legal Aid at **15100** or consult a qualified advocate.
+
+UI color tokens and accessibility patterns are adapted from the open-source UX4G Design System (MIT License) with no affiliation to the Government of India.
 
 ## License
 
